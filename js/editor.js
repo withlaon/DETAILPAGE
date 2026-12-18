@@ -1084,7 +1084,7 @@ function renderSizeInfoProps(sec) {
   const colCount = sec.colCount || 3;
   const rowCount = sec.rowCount || 1;
 
-  const _wVal = (sec.weight||'').toString().replace(/\s*g\s*$/i,'').trim();
+  const _wVal = (sec.weight||'').toString().replace(/\s*g\s*$/i,'').replace(/^-$/,'').trim();
   const commonFooter = `
     <div class="prop-section">
       <label class="prop-label">무게 (WEIGHT)</label>
@@ -1176,7 +1176,10 @@ function renderSizeInfoProps(sec) {
 
   // 카드 variant 속성 패널 (기존)
   // 저장값에서 단위 제거 (입력란엔 순수 숫자만)
-  function _stripU(v, u) { return v ? v.toString().replace(new RegExp('\\s*'+u+'\\s*$','i'),'').trim() : ''; }
+  function _stripU(v, u) {
+    if (!v) return '';
+    return v.toString().replace(new RegExp('\\s*'+u+'\\s*$','i'),'').replace(/^-$/,'').trim();
+  }
 
   const mkMRow = (idx, label, value) => {
     const numVal = _stripU(value, 'cm');

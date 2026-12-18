@@ -674,7 +674,7 @@ function renderSectionHTML(section) {
       if (!s || s === '-') return '-';
       const stripped = s.replace(new RegExp('\\s*' + unit + '\\s*$', 'i'), '').trim();
       if (!stripped || stripped === '-') return '-';
-      return stripped + unit;
+      return stripped + ' ' + unit;
     }
     const weight   = _fmtUnit(section.weight   || '', 'g')  || '-';
     const material = section.material || '-';
