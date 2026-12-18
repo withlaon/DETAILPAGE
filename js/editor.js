@@ -1084,11 +1084,15 @@ function renderSizeInfoProps(sec) {
   const colCount = sec.colCount || 3;
   const rowCount = sec.rowCount || 1;
 
+  const _wVal = (sec.weight||'').toString().replace(/\s*g\s*$/i,'').trim();
   const commonFooter = `
     <div class="prop-section">
       <label class="prop-label">무게 (WEIGHT)</label>
-      <input type="text" class="prop-input" placeholder="예) 약 58 g" value="${sec.weight||''}"
-        oninput="updateSectionAndRender('${sec.id}','weight',this.value)">
+      <div class="relative">
+        <input type="text" class="prop-input pr-7" placeholder="숫자만 입력" value="${_wVal}"
+          oninput="updateSectionAndRender('${sec.id}','weight',this.value)">
+        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-indigo-400 pointer-events-none">g</span>
+      </div>
     </div>
     <div class="prop-section">
       <label class="prop-label">소재 (MATERIAL)</label>
@@ -1171,13 +1175,21 @@ function renderSizeInfoProps(sec) {
   }
 
   // 카드 variant 속성 패널 (기존)
-  const mkMRow = (idx, label, value) => `
-    <div class="flex gap-2 mb-2">
-      <input type="text" class="prop-input" style="width:40%;" placeholder="항목명" value="${label}"
+  // 저장값에서 단위 제거 (입력란엔 순수 숫자만)
+  function _stripU(v, u) { return v ? v.toString().replace(new RegExp('\\s*'+u+'\\s*$','i'),'').trim() : ''; }
+
+  const mkMRow = (idx, label, value) => {
+    const numVal = _stripU(value, 'cm');
+    return `<div class="flex gap-2 mb-2 items-center">
+      <input type="text" class="prop-input" style="width:38%;" placeholder="항목명" value="${label}"
         oninput="updateSectionAndRender('${sec.id}','m${idx}Label',this.value)">
-      <input type="text" class="prop-input" placeholder="치수값" value="${value}"
-        oninput="updateSectionAndRender('${sec.id}','m${idx}Value',this.value)">
+      <div class="relative flex-1">
+        <input type="text" class="prop-input pr-9" placeholder="숫자만 입력" value="${numVal}"
+          oninput="updateSectionAndRender('${sec.id}','m${idx}Value',this.value)">
+        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-indigo-400 pointer-events-none">cm</span>
+      </div>
     </div>`;
+  };
 
   panel.innerHTML = `
     <div class="px-4 py-3 bg-indigo-50 border-b border-indigo-100">
@@ -1364,9 +1376,9 @@ function addSection(type) {
   } else if (type === 'sizeinfo') {
     newSec = { id: generateId(), type: 'sizeinfo', title: 'SIZE INFORMATION',
       imageUrl: '', bgColor: '#f5f5f5', padding: 24,
-      m1Label: '가로', m1Value: '- cm', m2Label: '세로', m2Value: '- cm',
-      m3Label: '높이', m3Value: '- cm', m4Label: '손잡이', m4Value: '- cm',
-      weight: '- g', material: '-' };
+      m1Label: '가로', m1Value: '', m2Label: '세로', m2Value: '',
+      m3Label: '높이', m3Value: '', m4Label: '손잡이', m4Value: '',
+      weight: '', material: '-' };
   } else if (type === 'grid3') {
     newSec = { id: generateId(), type: 'grid3',
       imageUrl1: '', imageUrl2: '', imageUrl3: '',

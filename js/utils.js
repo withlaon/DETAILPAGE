@@ -667,7 +667,16 @@ function renderSectionHTML(section) {
     const bg  = section.bgColor || '#ffffff';
     const pad = section.padding !== undefined ? section.padding : 24;
     const title = section.title || 'SIZE INFORMATION';
-    const weight   = section.weight   || '- g';
+    // 단위 자동 포맷: 순수 숫자 → "숫자단위", 이미 단위 포함 or '-' → 그대로
+    function _fmtUnit(val, unit) {
+      if (!val) return '-';
+      const s = val.toString().trim();
+      if (!s || s === '-') return '-';
+      const stripped = s.replace(new RegExp('\\s*' + unit + '\\s*$', 'i'), '').trim();
+      if (!stripped || stripped === '-') return '-';
+      return stripped + unit;
+    }
+    const weight   = _fmtUnit(section.weight   || '', 'g')  || '-';
     const material = section.material || '-';
 
     // ── 테이블 variant (모자 등 단순 사이즈표) ──────
@@ -982,10 +991,10 @@ function renderSectionHTML(section) {
     // ── 카드 variant (가방 등 이미지+치수표) ──────────
     const imgUrl = section.imageUrl || '';
     const mRows = [
-      { label: section.m1Label || '가로',   value: section.m1Value || '- cm' },
-      { label: section.m2Label || '세로',   value: section.m2Value || '- cm' },
-      { label: section.m3Label || '높이',   value: section.m3Value || '- cm' },
-      { label: section.m4Label || '손잡이', value: section.m4Value || '- cm' },
+      { label: section.m1Label || '가로',   value: _fmtUnit(section.m1Value || '', 'cm') || '-' },
+      { label: section.m2Label || '세로',   value: _fmtUnit(section.m2Value || '', 'cm') || '-' },
+      { label: section.m3Label || '높이',   value: _fmtUnit(section.m3Value || '', 'cm') || '-' },
+      { label: section.m4Label || '손잡이', value: _fmtUnit(section.m4Value || '', 'cm') || '-' },
     ];
 
     const clickA = isEditor ? `onclick="event.stopPropagation();triggerImageUpload('${id}')"` : '';
